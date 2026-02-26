@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <title>ShortLink</title>
+    <style>
+        .short-url-box {
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+            letter-spacing: 0.3px;
+        }
+
+        .preview-hint {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .qr-placeholder {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 1rem;
+            min-height: 240px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+        }
+
+        .qr-placeholder i {
+            font-size: 3.5rem;
+            margin-bottom: 0.75rem;
+            opacity: 0.6;
+        }
+
+        .recent-link-card {
+            background-color: #f1f3f4;
+            border-left: 5px solid #0d6efd;
+            border-radius: 0.75rem;
+        }
+
+        .recent-icon {
+            color: #0d6efd;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <!-- Navbar -->
+        <nav class="navbar navbar-light bg-light rounded-3 mt-3 px-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">
+                    <svg width="30" height="24" viewBox="0 0 60 48" xmlns="http://www.w3.org/2000/svg"
+                        class="d-inline-block align-text-top me-2">
+                        <rect width="48" height="48" rx="12" fill="#7952b3" />
+                        <text x="10" y="34" fill="white" font-size="28" font-weight="bold"
+                            font-family="Arial, sans-serif">B</text>
+                    </svg>
+                    Bootstrap
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main row -->
+        <div class="container mt-4">
+            <div class="row g-4">
+
+                <!-- LEFT COLUMN -->
+                <div class="col-md-6">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <!-- URL field -->
+                        <div class="mb-3">
+                            <label for="longUrlInput" class="form-label fw-semibold">
+                                <i class="fas fa-link me-1 text-secondary"></i>
+                                {{ form.original_url.label }}
+                            </label>
+                            {{ form.original_url }}
+                            {% if form.original_url.errors %}
+                            {% for error in form.original_url.errors %}
+                            <div class="text-danger small mt-1">
+                                <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                            </div>
+                            {% endfor %}
+                            {% endif %}
+                        </div>
+
+                        <!-- Custom code field — NOW CONNECTED -->
+                        <div class="mb-3">
+                            <label for="customCodeField" class="form-label fw-semibold">
+                                <i class="fas fa-pencil-alt me-1 text-secondary"></i>
+                                {{ form.custom_code.label }}
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white">short.link/</span>
+                                {{ form.custom_code }}
+                            </div>
+                            {% if form.custom_code.errors %}
+                            {% for error in form.custom_code.errors %}
+                            <div class="text-danger small mt-1">
+                                <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="form-text">
+                                letters, numbers, hyphens or underscores (leave blank for random)
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Submit -->
+                        <button type="submit" class="btn btn-primary mb-4">
+                            <i class="fas fa-cut me-1"></i>create short link
+                        </button>
+
+                    </form>
+                </div>
+
+                <!-- RIGHT COLUMN: QR CODE -->
+                <div class="col-md-6">
+
+
+
+                    <!-- Shortened URL output -->
+                    {% if short_url and qr_code %}
+                    <div class="mt-4 pt-2 border-top">
+                        <label class="form-label fw-semibold">
+                            <i class="fas fa-arrow-down me-1 text-success"></i> Shortened URL
+                        </label>
+                        <div class="input-group">
+                            <input type="text" class="form-control short-url-box bg-light bg-opacity-50"
+                                id="shortUrlOutput" value="{{ short_url }}" readonly>
+                            <button class="btn btn-outline-secondary" type="button" id="copyButton">
+                                <i class="far fa-copy me-1"></i> copy
+                            </button>
+                        </div>
+                        <div class="form-text preview-hint mt-1">
+                            ⚡ click copy or select
+                        </div>
+                    </div>
+
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-qrcode me-1 text-success"></i> QR Code
+                    </label>
+
+                    <!-- ACTUAL QR — from DB -->
+                    <div class="text-center p-2 bg-white border rounded-3">
+                        <img src="data:image/png;base64,{{ qr_code }}" alt="QR Code for {{ short_url }}"
+                            class="img-fluid mb-2" style="max-width: 160px;">
+                        <div class="d-flex gap-3 mt-2 justify-content-center">
+                            <a href="{{ short_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-external-link-alt me-1"></i> Visit
+                            </a>
+                            <a href="data:image/png;base64,{{ qr_code }}" download="qr_code.png"
+                                class="btn btn-sm btn-outline-success">
+                                <i class="fas fa-download me-1"></i> Download
+                            </a>
+                        </div>
+                    </div>
+
+                    {% else %}
+                    <!-- PLACEHOLDER — before submit -->
+                    <div class="qr-placeholder mt-4 p-4 text-center">
+                        <i class="fas fa-qrcode"></i>
+                        <span class="fw-medium">QR code preview</span>
+                        <small class="text-muted mt-2 d-block">
+                            Enter a URL and click <strong>create short link</strong>
+                        </small>
+                        <div class="d-flex gap-1 mt-3 justify-content-center">
+                            <div style="width:12px;height:12px;background:#343a40;"></div>
+                            <div style="width:12px;height:12px;background:#343a40;"></div>
+                            <div style="width:12px;height:12px;background:#343a40;"></div>
+                            <div style="width:12px;height:12px;background:#adb5bd;"></div>
+                            <div style="width:12px;height:12px;background:#343a40;"></div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Recently created link -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="fas fa-history text-secondary"></i>
+                    <span class="fw-semibold fs-6 text-secondary">RECENTLY CREATED LINK</span>
+                </div>
+                <div class="recent-link-card p-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="recent-icon">
+                            <i class="fas fa-link fa-lg"></i>
+                        </div>
+                        <div>
+                            <span class="fw-medium text-dark">https://short.link/summer2025</span>
+                            <div class="small text-secondary">created 2 minutes ago</div>
+                        </div>
+                    </div>
+                    <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">
+                        <i class="far fa-copy me-1"></i>copy
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+
+    <script>
+        (function () {
+            const copyBtn = document.getElementById('copyButton');
+            const shortUrlField = document.getElementById('shortUrlOutput');
+            if (copyBtn && shortUrlField) {
+                copyBtn.addEventListener('click', function () {
+                    shortUrlField.select();
+                    shortUrlField.setSelectionRange(0, 99999);
+                    try {
+                        const successful = document.execCommand('copy');
+                        if (successful) {
+                            const originalHTML = copyBtn.innerHTML;
+                            copyBtn.innerHTML = '<i class="fas fa-check me-1"></i>copied!';
+                            copyBtn.classList.add('btn-success');
+                            copyBtn.classList.remove('btn-outline-secondary');
+                            setTimeout(() => {
+                                copyBtn.innerHTML = originalHTML;
+                                copyBtn.classList.remove('btn-success');
+                                copyBtn.classList.add('btn-outline-secondary');
+                            }, 1500);
+                        }
+                    } catch (err) {
+                        console.warn('copy failed', err);
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>
