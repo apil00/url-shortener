@@ -194,20 +194,23 @@
                     <i class="fas fa-history text-secondary"></i>
                     <span class="fw-semibold fs-6 text-secondary">RECENTLY CREATED LINK</span>
                 </div>
+                {% if recent_link %}
                 <div class="recent-link-card p-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
                     <div class="d-flex align-items-center gap-3">
                         <div class="recent-icon">
                             <i class="fas fa-link fa-lg"></i>
                         </div>
                         <div>
-                            <span class="fw-medium text-dark">https://short.link/summer2025</span>
-                            <div class="small text-secondary">created 2 minutes ago</div>
+                            <span class="fw-medium text-dark">{{ recent_link.original_url|truncatechars:30 }}</span>
+                            <div class="small text-secondary">created {{ recent_link.created_at|timesince }} ago</div>
                         </div>
                     </div>
-                    <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">
+                    <span class="badge bg-light text-dark border px-3 py-2 rounded-pill copy-recent"
+                        data-url="{% url 'shortener:redirect' recent_link.short_code %}">
                         <i class="far fa-copy me-1"></i>copy
                     </span>
                 </div>
+                {% endif %}
             </div>
         </div>
     </div>

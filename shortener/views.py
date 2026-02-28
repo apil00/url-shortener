@@ -14,7 +14,7 @@ def url_home(request):
             # check if the url already exist
             existing_url = ShortenedURL.objects.filter(original_url=original_url).first()
             
-            if existing_url:
+            if existing_url and not custom_code:
                 short_code = existing_url.short_code
                 short_url = request.build_absolute_uri(f'/{short_code}/')
 
@@ -59,10 +59,13 @@ def url_home(request):
         short_url = request.session.pop('short_url', None)
         qr_code   = request.session.pop('qr_code', None)
 
+        recent_link = ShortenedURL.objects.first()
+
         context = {
             'form': form,
             'short_url': short_url,
             'qr_code': qr_code,
+            'recent_link': recent_link,
         }
 
     return render(request, 'shortener/url_home.html', context)

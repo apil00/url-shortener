@@ -42,7 +42,7 @@ class URLForm(forms.Form):
         
         if ShortenedURL.objects.filter(short_code=code).exists():
             raise forms.ValidationError(
-                f'"{code} is already taken. Try another one.'
+                f'"{code}" is already taken. Try another one.'
             )
         
         return code

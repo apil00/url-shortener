@@ -28,7 +28,7 @@ def generate_qr_code(url):
 
     img = qr.make_image(
         fill_color="black",
-        black_color="white"
+        back_color="white"
     )
 
     buffer = io.BytesIO()
